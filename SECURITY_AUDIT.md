@@ -39,3 +39,22 @@ O frontend é apenas um esqueleto visual. O botão de login fica desabilitado in
 - ZIP com arquivo não-JAR, path traversal, ZIP bomb, duplicatas e arquivos acima do limite;
 - falha de rede GitHub, rate limit, token revogado e conflito de atualização;
 - rollback se GitHub upload funcionar mas gravação do metadado no Postgres falhar.
+
+
+## Verificações adicionais realizadas
+
+- Confirmado: não há nenhum perfil cadastrado em `public.profiles`. Portanto, ainda não existe conta owner/admin/member e o primeiro owner precisa de um processo de bootstrap restrito antes do login entrar em produção.
+- Confirmado: os IDs de `private.audit_logs` e `private.login_attempts` são identity columns; não precisam ser enviados manualmente nos INSERTs.
+- Confirmado: os índices de sessão ativa, hash do token, tentativas por usuário/origem e filas pendentes já existem.
+- Corrigido no frontend: largura mobile inválida em CSS; agora usa `min(calc(100% - 28px),1120px)`.
+- Otimizado: removidas as fontes externas para evitar requisições adicionais e dependência de terceiro.
+- Adicionado foco visível para navegação por teclado.
+- A função temporária `github-storage-test` foi substituída por uma resposta inerte HTTP 410 e não lê mais o segredo. O conector disponível não oferece exclusão de Edge Functions; a remoção definitiva pode ser feita no painel Supabase quando conveniente.
+- O arquivo de teste foi removido do repositório privado após a validação.
+
+## Bloqueios antes de habilitar autenticação
+
+1. Definir o procedimento de bootstrap do primeiro owner sem expor credenciais em SQL público, frontend ou logs.
+2. Implementar e testar login próprio, HMAC do código, rate limit atômico e sessões.
+3. Adicionar configuração pública anon do Supabase somente depois de validar RLS e endpoints.
+4. Implantar testes de integração para permissões e limites de ZIP antes de aceitar uploads.
