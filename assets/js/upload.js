@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),input=$("modFiles"),drop=$("dropzone"),s
 if(!form)return;
 const MAX_TOTAL=500*1024*1024,MAX_JAR=150*1024*1024,MAX_EXPANDED=500*1024*1024,MAX_COUNT=240,MAX_UPLOAD=45*1024*1024;
 const SUPABASE_URL="https://tjlubucvgaeerubvldtn.supabase.co",SUPABASE_KEY="sb_publishable_dlyFM3vzsDAMzeR07ojPKg_LZxVqIAN";
-let profile=null;const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+let profile=null,memberCanPublish=false;const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.querySelectorAll("[data-loader]").forEach(c=>c.addEventListener("click",()=>{document.querySelectorAll("[data-loader]").forEach(x=>x.classList.toggle("selected",x===c));$("packLoader").value=c.dataset.loader;}));
 async function loadVersions(){const s=$("mcVersion");try{const r=await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",{cache:"force-cache"});if(!r.ok)throw Error("HTTP "+r.status);const m=await r.json();s.innerHTML=m.versions.filter(v=>v.type==="release").map(v=>{const o=document.createElement("option");o.value=v.id;o.textContent=v.id;return o.outerHTML}).join("");}catch(e){s.innerHTML='<option value="">Lista indisponível — tente novamente</option>';status.textContent="Não foi possível consultar as versões do Minecraft. "+e.message;}}
@@ -13,11 +13,11 @@ drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag
 drop.addEventListener("dragleave",()=>drop.classList.remove("dragover"));
 drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("dragover");try{input.files=e.dataTransfer.files;listFiles();}catch(_){status.textContent="Não foi possível ler o arraste. Use o seletor de arquivos.";}});
 function uniqueName(name,used){let s=name.split("/").pop().replace(/[^a-zA-Z0-9._ -]/g,"_").replace(/^\.+/,"");if(!s||s.toLowerCase()===".jar")s="mod.jar";let c=s,n=2;while(used.has(c.toLowerCase())){const d=s.toLowerCase().lastIndexOf(".jar");c=s.slice(0,d)+"-"+n+".jar";n++;}used.add(c.toLowerCase());return c;}
-async function checkAccess(){if(!window.ModpackHubAuth){status.textContent="Autenticação indisponível. Recarregue a página.";button.disabled=true;return;}try{profile=await window.ModpackHubAuth.me();if(!["owner","admin"].includes(profile.role)){status.textContent="Somente admin e owner podem publicar.";button.disabled=true;return;}status.textContent="Conectado como "+profile.display_name+" ("+profile.role+"). Pronto para publicar.";button.disabled=false;}catch(_){status.textContent="Entre com sua conta antes de publicar. Use Entrar no topo da página.";button.disabled=true;}}
+async function checkAccess(){if(!window.ModpackHubAuth){status.textContent="Autenticação indisponível. Recarregue a página.";button.disabled=true;return;}try{profile=await window.ModpackHubAuth.me();if(profile.role==="member"){const token=sessionStorage.getItem("modpackhub_session");const r=await fetch(SUPABASE_URL+"/functions/v1/modpackhub-manage",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"can_publish"}),cache:"no-store"});const d=await r.json();memberCanPublish=!!(r.ok&&d.ok&&d.can_publish);if(!memberCanPublish){status.textContent="Sua solicitação de criação ainda não foi aprovada. Aguarde a análise de um administrador.";button.disabled=true;return;}}else if(!["owner","admin"].includes(profile.role)){status.textContent="Seu cargo não permite publicar.";button.disabled=true;return;}status.textContent="Conectado como "+profile.display_name+" ("+profile.role+"). Pronto para publicar.";button.disabled=false;}catch(e){status.textContent="Entre com sua conta antes de publicar. "+e.message;button.disabled=true;}}
 form.addEventListener("submit",async e=>{
 e.preventDefault();status.textContent="";
 if(!profile){await checkAccess();if(!profile)return;}
-if(!["owner","admin"].includes(profile.role)){status.textContent="Somente admin e owner podem publicar.";button.disabled=true;return;}
+if(!["owner","admin"].includes(profile.role)&&!(profile.role==="member"&&memberCanPublish)){status.textContent="Seu cargo não possui aprovação para publicar.";button.disabled=true;return;}
 const files=Array.from(input.files||[]);
 if(!files.length){status.textContent="Selecione ao menos um ZIP ou JAR.";return;}
 if(files.reduce((n,f)=>n+f.size,0)>MAX_TOTAL){status.textContent="Os arquivos selecionados ultrapassam 500 MB.";return;}
@@ -62,7 +62,7 @@ status.textContent="Preparando "+count+" JARs únicos para armazenamento…";
 const zip=await out.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:4}});
 if(zip.size>MAX_UPLOAD)throw Error("O envio temporário compactado ficou com "+(zip.size/1048576).toFixed(1)+" MB. O limite é 45 MB.");
 status.textContent="Enviando arquivo temporário…";
-const prep=await window.ModpackHubAuth.publish({action:"prepare"});
+const prep=await window.ModpackHubAuth.publish({action:"prepare",name:meta.name,minecraft_version:meta.minecraft_version,loader:meta.loader,server_address:meta.server_address,client_mod_count:clientModCount,server_mod_count:serverModCount});
 const up=await client.storage.from(prep.bucket).uploadToSignedUrl(prep.path,prep.token,zip,{contentType:"application/zip",upsert:false});
 if(up.error)throw Error("Falha no envio temporário: "+up.error.message);
 status.textContent="Separando os JARs e verificando arquivos já existentes no GitHub…";
