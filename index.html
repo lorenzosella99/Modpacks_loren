@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="ModpackHub — biblioteca privada de modpacks Minecraft.">
+  <title>ModpackHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./assets/js/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="ModpackHub início">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MODPACK<span class="brand-accent">HUB</span></span>
+      </a>
+      <span class="status"><span class="status-dot"></span> ACESSO PRIVADO</span>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">MINECRAFT • MODPACKS • COMUNIDADE</div>
+      <h1 id="page-title">Seu próximo mundo<br><span>começa aqui.</span></h1>
+      <p class="intro">Uma biblioteca privada para organizar, atualizar e compartilhar seus modpacks.</p>
+
+      <section class="login-panel" aria-labelledby="login-title">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">ÁREA RESTRITA</div>
+            <h2 id="login-title">Entrar no ModpackHub</h2>
+          </div>
+          <span class="lock-icon" aria-hidden="true">⌑</span>
+        </div>
+        <form id="login-form" novalidate>
+          <label for="username">Nome de usuário</label>
+          <input id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="Seu usuário" required>
+          <label for="access-code">Código secreto de 20 dígitos</label>
+          <input id="access-code" name="accessCode" type="password" inputmode="numeric" autocomplete="current-password" minlength="20" maxlength="20" pattern="[0-9]{20}" placeholder="••••••••••••••••••••" required>
+          <button id="login-button" type="submit" disabled>ENTRAR <span aria-hidden="true">↗</span></button>
+          <p id="form-message" class="form-message" role="status" aria-live="polite">A autenticação segura está sendo preparada.</p>
+        </form>
+        <div class="panel-foot"><span>Somente contas autorizadas</span><span>CRIPTOGRAFIA • CONTROLE DE ACESSO</span></div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <span>MODPACKHUB</span>
+      <span>Feito para explorar. Construído para organizar.</span>
+    </footer>
+  </main>
+</body>
+</html>
