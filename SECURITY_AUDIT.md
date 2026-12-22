@@ -9,7 +9,9 @@ Data: 2026-12-22
 - Login customizado ativo por usuário + código secreto, com sessão armazenada no navegador e validada no servidor.
 - A conta inicial Owner já existe no Supabase.
 - Funções ativas: `modpackhub-auth`, `modpackhub-manage`, `modpackhub-catalog` e `modpackhub-publish`.
-- O painel agora consulta o Supabase e oferece solicitações de criação, análise administrativa, solicitações de remoção, edição de metadados, arquivamento pelo dono, gerenciamento de contas/cargos/códigos e auditoria.
+- O painel consulta o Supabase e oferece solicitações de criação, análise administrativa, solicitações de remoção, edição de metadados, arquivamento pelo dono, gerenciamento de contas/cargos/códigos e auditoria.
+- Membros com solicitação aprovada podem publicar apenas o nome, versão Minecraft, carregador, endereço e contagens aprovados; a função SQL impede sobrescrever um modpack criado por outro usuário.
+- As imagens dos carregadores NeoForge, Forge e Fabric foram copiadas dos repositórios oficiais e servidas localmente.
 - Somente os cargos `member`, `admin` e `owner` são aceitos.
 - Membro solicita criação; admin/owner analisam. Membro/admin podem solicitar remoção; somente owner pode aprovar e arquivar.
 - RLS está habilitado. A função `public.modpackhub_manage` só pode ser executada por `service_role`; anon e authenticated não têm EXECUTE.
@@ -26,10 +28,12 @@ Data: 2026-12-22
 
 ## Testes executados
 
-- Sintaxe de `app.js` e `manage.js` validada após publicação.
+- Sintaxe de `app.js`, `manage.js`, `auth.js` e `upload.js` validada após publicação.
 - RPC de solicitação de criação executada com perfil de teste dentro de transação revertida.
 - Criação de usuário simulada dentro de transação revertida.
 - Aprovação administrativa simulada com usuário temporário dentro de transação revertida.
+- Publicação simulada por membro com solicitação aprovada concluída dentro de transação revertida.
+- Bloqueio de publicação por membro sem aprovação e proteção contra sobrescrever modpack de outro usuário.
 - Tentativa de arquivamento por admin protegida por verificação de cargo.
 - Confirmado que anon/authenticated não executam `modpackhub_manage`; somente service_role.
 - Nenhum perfil temporário permaneceu no banco.
@@ -42,6 +46,8 @@ Data: 2026-12-22
 3. Testes com uma sessão real no navegador para login, painel, aprovação e gerenciamento de usuários.
 4. Exclusão física definitiva das antigas Edge Functions temporárias `owner-bootstrap` e `owner-verify`; seus endpoints foram neutralizados com HTTP 410.
 5. Revisar futuramente os avisos informativos dos advisors sobre RLS sem policies e índices de chaves estrangeiras. RLS sem policies é intencional no modelo de acesso exclusivo pelas Edge Functions.
+
+- Índice único case-insensitive em `lower(profiles.username)` impede contas duplicadas.
 
 ## Limites de armazenamento
 

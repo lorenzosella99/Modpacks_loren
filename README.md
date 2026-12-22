@@ -12,9 +12,9 @@ Biblioteca de modpacks Minecraft com frontend estático no GitHub Pages, Supabas
 ## Acesso e permissões
 
 - Login: nome de usuário + código secreto numérico de 20 dígitos.
-- Sem cadastro público; contas são criadas pelo dono.
+- Sem cadastro público; contas são criadas pelo dono. Nomes de usuário são únicos sem diferenciar maiúsculas/minúsculas.
 - Cargos: `member`, `admin`, `owner`.
-- **Membro:** visualiza e baixa modpacks; solicita criação e remoção.
+- **Membro:** visualiza e baixa modpacks; solicita criação e remoção; após aprovação, pode publicar somente o modpack aprovado.
 - **Administrador:** gerencia modpacks e aprova solicitações de criação.
 - **Dono:** controla contas/cargos, códigos, remoções e todas as operações.
 
@@ -22,7 +22,7 @@ Biblioteca de modpacks Minecraft com frontend estático no GitHub Pages, Supabas
 
 - Até 50 mods de cliente, 190 mods de servidor e 240 mods no total por versão.
 - A soma de mods cliente + servidor deve corresponder ao total.
-- Carregadores aceitos no fluxo de publicação: NeoForge, Forge e Fabric.
+- Carregadores aceitos no fluxo de publicação: NeoForge, Forge e Fabric, com logos oficiais locais.
 - Compatibilidade de servidor: original, offline/pirata ou ambos.
 - Cada modpack tem seu histórico de versões; versões anteriores permanecem disponíveis.
 - O catálogo público mostra somente modpacks publicados.
