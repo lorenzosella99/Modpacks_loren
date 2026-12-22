@@ -1,30 +1,50 @@
 # ModpackHub
 
-Biblioteca privada de modpacks Minecraft, com frontend estático no GitHub Pages, Supabase para dados e autorização, e repositório GitHub privado para arquivos de versões.
+Biblioteca de modpacks Minecraft com frontend estático no GitHub Pages, Supabase para dados e autorização e repositório GitHub privado para os arquivos.
 
-## Estado atual
+## Arquitetura
 
-O frontend inicial está em construção. O formulário de login permanece desabilitado até a autenticação customizada ser implementada e testada. Não existe cadastro público.
+- **GitHub Pages:** interface pública e páginas de login, catálogo, publicação e painel.
+- **Supabase Postgres:** perfis, cargos, solicitações, metadados, versões, arquivos JAR e auditoria.
+- **Supabase Edge Functions:** autenticação própria, catálogo/download, publicação e gerenciamento.
+- **GitHub privado:** armazenamento dos arquivos de modpack. Segredos nunca ficam no frontend.
 
-## Regras essenciais
+## Acesso e permissões
 
 - Login: nome de usuário + código secreto numérico de 20 dígitos.
+- Sem cadastro público; contas são criadas pelo dono.
 - Cargos: `member`, `admin`, `owner`.
-- Limites por versão: até 50 mods de cliente e 190 mods de servidor.
-- Postgres guarda metadados; ZIPs não devem ser armazenados no banco.
-- O token GitHub fica exclusivamente em `GITHUB_STORAGE_TOKEN`, como secret das Edge Functions.
-- Nunca expor `service_role`, PAT, código secreto ou token de sessão no frontend.
+- **Membro:** visualiza e baixa modpacks; solicita criação e remoção.
+- **Administrador:** gerencia modpacks e aprova solicitações de criação.
+- **Dono:** controla contas/cargos, códigos, remoções e todas as operações.
 
-## Estrutura
+## Regras dos modpacks
 
-- `index.html`: página inicial.
-- `assets/css/styles.css`: estilos responsivos.
-- `assets/js/app.js`: inicialização e validação mínima do formulário.
-- `config.js`: somente configuração pública.
-- `SECURITY_AUDIT.md`: riscos conhecidos e plano de testes.
+- Até 50 mods de cliente, 190 mods de servidor e 240 mods no total por versão.
+- A soma de mods cliente + servidor deve corresponder ao total.
+- Carregadores aceitos no fluxo de publicação: NeoForge, Forge e Fabric.
+- Compatibilidade de servidor: original, offline/pirata ou ambos.
+- Cada modpack tem seu histórico de versões; versões anteriores permanecem disponíveis.
+- O catálogo público mostra somente modpacks publicados.
 
-## Publicação
+## Funções ativas
 
-Configurar GitHub Pages para servir a branch `main` pela raiz. Antes de habilitar login, preencher a chave pública anon no arquivo de configuração e publicar as Edge Functions de autenticação. Não colocar segredos privados neste repositório.
+- `modpackhub-auth`: login, validação de sessão e logout.
+- `modpackhub-manage`: painel, solicitações, aprovação, gerenciamento de contas, códigos, edição/arquivamento e auditoria.
+- `modpackhub-catalog`: catálogo e download de versões.
+- `modpackhub-publish`: envio e publicação de versões.
 
-Consulte `SECURITY_AUDIT.md` antes de habilitar qualquer operação de escrita.
+## Segurança
+
+- O frontend contém apenas a chave pública Supabase.
+- `SUPABASE_SERVICE_ROLE_KEY` e `GITHUB_STORAGE_TOKEN` ficam exclusivamente nos secrets das Edge Functions.
+- Sessões são verificadas no servidor em cada operação sensível.
+- RLS permanece habilitado; as tabelas não oferecem acesso direto ao navegador.
+- Operações de gerenciamento usam RPC restrita a `service_role`.
+- Não registrar códigos secretos ou tokens.
+
+## Estado e testes
+
+O catálogo e o painel já usam dados do Supabase. Os fluxos de solicitação, revisão e permissões foram testados em transações revertidas, e os scripts JavaScript foram validados sintaticamente.
+
+O teste completo com arquivos JAR reais, incluindo reuso/deduplicação entre modpacks e reconstrução do ZIP baixado, foi deixado para uma etapa posterior. O fluxo de publicação de membros após aprovação também precisa ser finalizado antes de considerar todas as rotas de criação concluídas.

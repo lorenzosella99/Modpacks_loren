@@ -4,44 +4,45 @@ Data: 2026-12-22
 
 ## Estado atual verificado
 
-- O repositório público contém somente o frontend estático, estilos, configuração pública, README e esta auditoria.
-- A página inicial está em modo de manutenção; o formulário de login não está disponível.
-- O código-fonte e a documentação do bootstrap temporário foram removidos do repositório privado.
-- Os endpoints temporários de bootstrap e verificação foram substituídos por respostas HTTP 410 e não executam operações.
-- A conta inicial Owner já foi criada no Supabase.
-- O Supabase mantém as tabelas de perfis, códigos de acesso, sessões, tentativas de login, modpacks, versões e solicitações.
-- RLS está habilitado. O acesso direto pelo cliente deve continuar bloqueado; operações privilegiadas devem passar por Edge Functions com validação no servidor.
-- O token de armazenamento GitHub deve permanecer exclusivamente no secret `GITHUB_STORAGE_TOKEN` do Supabase. Nenhum token privado ou chave service_role pode ser publicado.
+- O site principal está publicado pelo GitHub Pages e carrega o catálogo conectado ao Supabase.
+- O catálogo não usa mais modpacks fictícios; sem publicações, mostra estado vazio.
+- Login customizado ativo por usuário + código secreto, com sessão armazenada no navegador e validada no servidor.
+- A conta inicial Owner já existe no Supabase.
+- Funções ativas: `modpackhub-auth`, `modpackhub-manage`, `modpackhub-catalog` e `modpackhub-publish`.
+- O painel agora consulta o Supabase e oferece solicitações de criação, análise administrativa, solicitações de remoção, edição de metadados, arquivamento pelo dono, gerenciamento de contas/cargos/códigos e auditoria.
+- Somente os cargos `member`, `admin` e `owner` são aceitos.
+- Membro solicita criação; admin/owner analisam. Membro/admin podem solicitar remoção; somente owner pode aprovar e arquivar.
+- RLS está habilitado. A função `public.modpackhub_manage` só pode ser executada por `service_role`; anon e authenticated não têm EXECUTE.
+- O token GitHub permanece exclusivamente no secret `GITHUB_STORAGE_TOKEN`. Nenhum token privado ou chave service_role está no frontend.
 
-## Riscos a resolver antes de reativar o site
+## Regras de autorização
 
-1. **Autenticação customizada:** implementar e testar o login próprio (usuário + código secreto), validando o token de sessão no servidor e consultando a sessão ativa no banco.
-2. **Força bruta:** implementar bloqueio atômico por usuário e origem. Não confiar em IP enviado pelo navegador.
-3. **Código secreto:** usar HMAC com segredo server-side, comparação segura e nunca registrar o código em logs. Evitar SHA-256 puro para novos fluxos.
-4. **Sessões:** gerar tokens aleatórios criptograficamente seguros, persistir somente seus hashes, expirar e revogar no servidor.
-5. **Permissões:** validar o cargo no servidor em cada operação. Membro, admin e owner devem ter permissões distintas; o frontend nunca escolhe o próprio cargo.
-6. **GitHub Storage:** validar caminhos, nomes, tamanho e tipo dos arquivos; impedir path traversal; não aceitar URLs arbitrárias.
-7. **ZIP:** validar magic bytes, estrutura, quantidade de arquivos, extensões JAR, tamanho compactado/descompactado e caminhos maliciosos.
-8. **Concorrência:** publicar versões com operação atômica para evitar duas versões atuais.
-9. **Auditoria:** registrar ações administrativas, aprovações, uploads, publicações e exclusões, sem registrar códigos ou tokens.
-10. **Frontend:** escapar conteúdo do usuário com APIs seguras do DOM; não usar `innerHTML` com dados do banco. Adicionar CSP e headers de segurança quando a hospedagem permitir.
-11. **GitHub Pages:** é hospedagem estática. Nunca colocar secrets, service_role ou lógica de autorização no frontend. A anon key é pública e só pode ser usada com RLS corretamente configurada.
+- Cada chamada de gerenciamento valida o token de sessão com `modpackhub_validate_session`.
+- O cargo é obtido do perfil no banco, nunca do payload do navegador.
+- O dono é o único que cria/gerencia contas, troca códigos, controla cargos, arquiva diretamente e aprova remoções.
+- Administradores não podem arquivar modpacks diretamente; podem editar metadados e aprovar criação.
+- O catálogo público retorna apenas modpacks publicados.
+- As tabelas não têm policies permissivas; o acesso direto pelo cliente permanece bloqueado.
 
-## Frontend
+## Testes executados
 
-O frontend continua sendo um esqueleto e o login permanece desabilitado. A página principal foi substituída por uma tela de manutenção. Os arquivos de CSS e JavaScript existentes não devem ser considerados um fluxo de autenticação funcional.
+- Sintaxe de `app.js` e `manage.js` validada após publicação.
+- RPC de solicitação de criação executada com perfil de teste dentro de transação revertida.
+- Criação de usuário simulada dentro de transação revertida.
+- Aprovação administrativa simulada com usuário temporário dentro de transação revertida.
+- Tentativa de arquivamento por admin protegida por verificação de cargo.
+- Confirmado que anon/authenticated não executam `modpackhub_manage`; somente service_role.
+- Nenhum perfil temporário permaneceu no banco.
+- A verificação visual do GitHub Pages pela ferramenta de navegação não retornou a página; a publicação e os arquivos foram confirmados diretamente no GitHub.
 
-## Testes obrigatórios antes de produção
+## Pendências conhecidas
 
-- login válido/inválido, código revogado, usuário inativo e sessão expirada;
-- bloqueio por tentativas concorrentes;
-- permissões member/admin/owner em todas as operações;
-- limites mínimo, máximo e máximo + 1 para mods client/server;
-- ZIP com arquivo não-JAR, path traversal, ZIP bomb, duplicatas e arquivos acima do limite;
-- falha de rede GitHub, rate limit, token revogado e conflito de atualização;
-- rollback se o upload GitHub funcionar mas a gravação do metadado no Postgres falhar.
+1. Teste ponta a ponta do upload com JAR real, reuso de assets idênticos e download ZIP reconstruído — deixado para depois conforme solicitado.
+2. Permitir que membro finalize a publicação após aprovação da solicitação; atualmente a rota de publicação continua restrita a admin/owner.
+3. Testes com uma sessão real no navegador para login, painel, aprovação e gerenciamento de usuários.
+4. Exclusão física definitiva das antigas Edge Functions temporárias `owner-bootstrap` e `owner-verify`; seus endpoints foram neutralizados com HTTP 410.
+5. Revisar futuramente os avisos informativos dos advisors sobre RLS sem policies e índices de chaves estrangeiras. RLS sem policies é intencional no modelo de acesso exclusivo pelas Edge Functions.
 
-## Limites conhecidos
+## Limites de armazenamento
 
-- O GitHub Pages continua habilitado; a página inicial exibe manutenção, mas arquivos conhecidos do repositório ainda podem ser acessados diretamente.
-- Os endpoints temporários foram neutralizados com HTTP 410, mas a exclusão definitiva das Edge Functions deve ser feita pelo painel Supabase, pois a integração disponível não oferece essa operação.
+O staging aceita ZIP temporário compactado de até 45 MB, até 500 MB extraídos, 150 MB por JAR e 240 JARs por modpack. O GitHub Releases privado guarda assets JAR individuais. Não há promessa de armazenamento ilimitado.
