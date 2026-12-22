@@ -5,37 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <title>Cadastro inicial — ModpackHub</title>
+  <title>Inicialização — ModpackHub</title>
   <style>
     :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b0e14;color:#edf2ff}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
     main{width:min(100%,520px);padding:30px;border:1px solid #293244;border-radius:18px;background:#121824}
     h1{margin:0 0 8px;font-size:1.6rem}p{color:#aebbd0;line-height:1.5}
-    label{display:block;margin:18px 0 7px;font-size:.92rem}
-    input{width:100%;padding:13px;border:1px solid #35435a;border-radius:9px;background:#0b111c;color:#fff;font:inherit}
-    button{margin-top:24px;width:100%;padding:14px;border:0;border-radius:9px;background:#8ab4ff;color:#07111f;font-weight:700;font-size:1rem}
+    button{margin-top:18px;width:100%;padding:14px;border:0;border-radius:9px;background:#8ab4ff;color:#07111f;font-weight:700;font-size:1rem}
+    button:disabled{opacity:.55}
+    #result{margin-top:18px;white-space:pre-wrap;overflow-wrap:anywhere}
     small{display:block;margin-top:18px;color:#8f9db2;line-height:1.5}
   </style>
 </head>
 <body>
   <main>
-    <h1>Cadastro inicial do ModpackHub</h1>
-    <p>Esta página cria somente a primeira conta de proprietário. Use-a apenas durante a configuração inicial.</p>
-    <form method="post" target="bootstrap-result" action="https://tjlubucvgaeerubvldtn.supabase.co/functions/v1/owner-bootstrap" enctype="application/x-www-form-urlencoded">
-      <label for="setup_secret">Chave temporária de configuração</label>
-      <input id="setup_secret" name="setup_secret" type="password" minlength="32" autocomplete="off" required>
-      <label for="username">Nome de usuário</label>
-      <input id="username" name="username" value="Lorenzo00496" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" required>
-      <label for="display_name">Nome de exibição</label>
-      <input id="display_name" name="display_name" value="Lorenzo" minlength="2" maxlength="40" required>
-      <label for="access_code">Código secreto (20 a 128 caracteres)</label>
-      <input id="access_code" name="access_code" type="password" minlength="20" maxlength="128" autocomplete="new-password" required>
-      <label for="access_code_confirmation">Confirme o código secreto</label>
-      <input id="access_code_confirmation" name="access_code_confirmation" type="password" minlength="20" maxlength="128" autocomplete="new-password" required>
-      <button type="submit">Criar conta Owner</button>
-    </form>
-    <p id="result" role="status" aria-live="polite" style="margin-top:16px;line-height:1.5"></p>\n    <iframe name="bootstrap-result" title="Resultado do cadastro" style="display:block;width:100%;height:190px;margin-top:18px;border:1px solid #35435a;border-radius:9px;background:#10131a" sandbox="allow-same-origin"></iframe>
-    <small>Use letras maiúsculas e minúsculas, números e símbolos. O código diferencia maiúsculas de minúsculas. Não o envie em conversas nem o salve no GitHub. Após o cadastro, esta página será removida.</small>
+    <h1>Inicialização do ModpackHub</h1>
+    <p>O servidor usará o segredo já salvo no Supabase para criar a primeira conta Owner: <strong>Lorenzo00496</strong>. Nenhuma senha será digitada ou enviada por esta página.</p>
+    <button id="create" type="button">Criar conta Owner</button>
+    <p id="result" role="status" aria-live="polite">Aguardando inicialização.</p>
+    <small>Esta operação só pode ser concluída uma vez. Depois de confirmar que consegue entrar no site com o segredo inicial, remova OWNER_BOOTSTRAP_SECRET dos Secrets e exclua esta página e a função temporária.</small>
   </main>
+  <script>
+    const button = document.getElementById("create");
+    const result = document.getElementById("result");
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      result.textContent = "Criando a conta Owner…";
+      try {
+        const response = await fetch("https://tjlubucvgaeerubvldtn.supabase.co/functions/v1/owner-bootstrap", {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: ""
+        });
+        const data = await response.json();
+        if (response.ok && data.ok) {
+          result.textContent = data.message;
+        } else {
+          result.textContent = data.error || "Não foi possível concluir a inicialização.";
+          button.disabled = response.status === 409;
+        }
+      } catch (_) {
+        result.textContent = "Falha de conexão. Atualize a página e confira o estado da conta antes de tentar novamente.";
+        button.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
