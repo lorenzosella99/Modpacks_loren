@@ -42,11 +42,9 @@ Data: 2026-12-22
 ## Pendências conhecidas
 
 1. Teste ponta a ponta do upload com JAR real, reuso de assets idênticos e download ZIP reconstruído — deixado para depois conforme solicitado.
-2. Permitir que membro finalize a publicação após aprovação da solicitação; atualmente a rota de publicação continua restrita a admin/owner.
-3. Testes com uma sessão real no navegador para login, painel, aprovação e gerenciamento de usuários.
-4. Exclusão física definitiva das antigas Edge Functions temporárias `owner-bootstrap` e `owner-verify`; seus endpoints foram neutralizados com HTTP 410.
-5. Revisar futuramente os avisos informativos dos advisors sobre RLS sem policies e índices de chaves estrangeiras. RLS sem policies é intencional no modelo de acesso exclusivo pelas Edge Functions.
-
+2. Testes com uma sessão real no navegador para login, painel, aprovação, criação de contas e publicação de membro.
+3. Exclusão física definitiva das antigas Edge Functions temporárias `owner-bootstrap` e `owner-verify`; seus endpoints foram neutralizados com HTTP 410.
+4. Revisar futuramente os avisos informativos dos advisors sobre RLS sem policies e índices de chaves estrangeiras. RLS sem policies é intencional no modelo de acesso exclusivo pelas Edge Functions.
 - Índice único case-insensitive em `lower(profiles.username)` impede contas duplicadas.
 
 ## Limites de armazenamento
