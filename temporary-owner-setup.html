@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Cadastro inicial — ModpackHub</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b0e14;color:#edf2ff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,520px);padding:30px;border:1px solid #293244;border-radius:18px;background:#121824}
+    h1{margin:0 0 8px;font-size:1.6rem}p{color:#aebbd0;line-height:1.5}
+    label{display:block;margin:18px 0 7px;font-size:.92rem}
+    input{width:100%;padding:13px;border:1px solid #35435a;border-radius:9px;background:#0b111c;color:#fff;font:inherit}
+    button{margin-top:24px;width:100%;padding:14px;border:0;border-radius:9px;background:#8ab4ff;color:#07111f;font-weight:700;font-size:1rem}
+    small{display:block;margin-top:18px;color:#8f9db2;line-height:1.5}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cadastro inicial do ModpackHub</h1>
+    <p>Esta página cria somente a primeira conta de proprietário. Use-a apenas durante a configuração inicial.</p>
+    <form method="post" action="https://tjlubucvgaeerubvldtn.supabase.co/functions/v1/owner-bootstrap" enctype="application/x-www-form-urlencoded">
+      <label for="setup_secret">Chave temporária de configuração</label>
+      <input id="setup_secret" name="setup_secret" type="password" minlength="32" autocomplete="off" required>
+      <label for="username">Nome de usuário</label>
+      <input id="username" name="username" value="Lorenzo00496" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" required>
+      <label for="display_name">Nome de exibição</label>
+      <input id="display_name" name="display_name" value="Lorenzo" minlength="2" maxlength="40" required>
+      <label for="access_code">Código secreto numérico (20 dígitos)</label>
+      <input id="access_code" name="access_code" type="password" inputmode="numeric" pattern="[0-9]{20}" minlength="20" maxlength="20" autocomplete="new-password" required>
+      <label for="access_code_confirmation">Confirme o código secreto</label>
+      <input id="access_code_confirmation" name="access_code_confirmation" type="password" inputmode="numeric" pattern="[0-9]{20}" minlength="20" maxlength="20" autocomplete="new-password" required>
+      <button type="submit">Criar conta Owner</button>
+    </form>
+    <small>O código secreto não deve ser enviado em conversas nem salvo no GitHub. Após o cadastro, esta página será removida.</small>
+  </main>
+</body>
+</html>
