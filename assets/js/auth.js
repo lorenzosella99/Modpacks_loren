@@ -1,0 +1,10 @@
+(()=>{"use strict";
+const BASE="https://tjlubucvgaeerubvldtn.supabase.co",KEY="sb_publishable_dlyFM3vzsDAMzeR07ojPKg_LZxVqIAN",AUTH=BASE+"/functions/v1/modpackhub-auth",PUBLISH=BASE+"/functions/v1/modpackhub-publish",TK="modpackhub_session",PK="modpackhub_profile";
+async function request(url,payload,token){const headers={"Content-Type":"application/json",apikey:KEY};if(token)headers.Authorization="Bearer "+token;const r=await fetch(url,{method:"POST",headers,body:JSON.stringify(payload),cache:"no-store"});let d={};try{d=await r.json()}catch(_){}if(!r.ok||d.ok===false){const m={invalid_credentials:"Usuário ou código secreto incorreto.",rate_limited:"Muitas tentativas. Aguarde 15 minutos.",session_expired:"Sua sessão expirou. Entre novamente.",publish_forbidden:"Somente admin ou owner pode publicar.",github_storage_not_configured:"Armazenamento privado não configurado.",zip_size_limit:"O ZIP final ultrapassa 45 MB.",version_already_exists:"Essa versão já foi publicada. Altere a versão do modpack.",staging_unavailable:"Não foi possível preparar o envio."};throw Error(m[d.error]||d.error||"Não foi possível concluir a operação.")}return d}
+async function login(username,code){const d=await request(AUTH,{action:"login",username,code});sessionStorage.setItem(TK,d.token);sessionStorage.setItem(PK,JSON.stringify(d.profile));return d.profile}
+async function me(){const t=sessionStorage.getItem(TK);if(!t)throw Error("not_authenticated");const d=await request(AUTH,{action:"me"},t);sessionStorage.setItem(PK,JSON.stringify(d.profile));return d.profile}
+async function publish(payload){const t=sessionStorage.getItem(TK);if(!t)throw Error("not_authenticated");return request(PUBLISH,payload,t)}
+async function logout(){const t=sessionStorage.getItem(TK);if(t)await request(AUTH,{action:"logout"},t).catch(()=>{});sessionStorage.removeItem(TK);sessionStorage.removeItem(PK)}
+function profile(){try{return JSON.parse(sessionStorage.getItem(PK)||"null")}catch(_){return null}}
+window.ModpackHubAuth={login,me,publish,logout,profile};
+})();
