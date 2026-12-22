@@ -21,7 +21,7 @@
   <main>
     <h1>Cadastro inicial do ModpackHub</h1>
     <p>Esta página cria somente a primeira conta de proprietário. Use-a apenas durante a configuração inicial.</p>
-    <form method="post" action="https://tjlubucvgaeerubvldtn.supabase.co/functions/v1/owner-bootstrap" enctype="application/x-www-form-urlencoded">
+    <form method="post" target="bootstrap-result" action="https://tjlubucvgaeerubvldtn.supabase.co/functions/v1/owner-bootstrap" enctype="application/x-www-form-urlencoded">
       <label for="setup_secret">Chave temporária de configuração</label>
       <input id="setup_secret" name="setup_secret" type="password" minlength="32" autocomplete="off" required>
       <label for="username">Nome de usuário</label>
@@ -34,7 +34,8 @@
       <input id="access_code_confirmation" name="access_code_confirmation" type="password" minlength="20" maxlength="128" autocomplete="new-password" required>
       <button type="submit">Criar conta Owner</button>
     </form>
-    <p id="result" role="status" aria-live="polite" style="margin-top:16px;line-height:1.5"></p>\n    <small>Use letras maiúsculas e minúsculas, números e símbolos. O código diferencia maiúsculas de minúsculas. Não o envie em conversas nem o salve no GitHub. Após o cadastro, esta página será removida.</small>
+    <p id="result" role="status" aria-live="polite" style="margin-top:16px;line-height:1.5"></p>\n    <iframe name="bootstrap-result" title="Resultado do cadastro" style="display:block;width:100%;height:190px;margin-top:18px;border:1px solid #35435a;border-radius:9px;background:#10131a" sandbox="allow-same-origin"></iframe>
+    <small>Use letras maiúsculas e minúsculas, números e símbolos. O código diferencia maiúsculas de minúsculas. Não o envie em conversas nem o salve no GitHub. Após o cadastro, esta página será removida.</small>
   </main>
 </body>
 </html>
