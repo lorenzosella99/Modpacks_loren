@@ -5,6 +5,10 @@ const MAX_TOTAL=500*1024*1024,MAX_JAR=150*1024*1024,MAX_EXPANDED=500*1024*1024,M
 const SUPABASE_URL="https://tjlubucvgaeerubvldtn.supabase.co",SUPABASE_KEY="sb_publishable_dlyFM3vzsDAMzeR07ojPKg_LZxVqIAN";
 let profile=null,memberCanPublish=false;const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slugify=value=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
+let slugEdited=false;
+$("packSlug").addEventListener("input",()=>{slugEdited=true;});
+$("packName").addEventListener("input",()=>{if(!slugEdited)$("packSlug").value=slugify($("packName").value);});
 document.querySelectorAll("[data-loader]").forEach(c=>c.addEventListener("click",()=>{document.querySelectorAll("[data-loader]").forEach(x=>x.classList.toggle("selected",x===c));$("packLoader").value=c.dataset.loader;}));
 async function loadVersions(){const s=$("mcVersion");try{const r=await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",{cache:"force-cache"});if(!r.ok)throw Error("HTTP "+r.status);const m=await r.json();s.innerHTML=m.versions.filter(v=>v.type==="release").map(v=>{const o=document.createElement("option");o.value=v.id;o.textContent=v.id;return o.outerHTML}).join("");}catch(e){s.innerHTML='<option value="">Lista indisponível — tente novamente</option>';status.textContent="Não foi possível consultar as versões do Minecraft. "+e.message;}}
 function listFiles(){const f=Array.from(input.files||[]);summary.textContent=f.length?f.length+" arquivo(s) selecionado(s): "+f.slice(0,4).map(x=>x.name).join(", ")+(f.length>4?"…":""):"Nenhum arquivo selecionado.";preview.innerHTML="";}
@@ -56,17 +60,20 @@ const clientModCount=Number($("clientModCount").value),serverModCount=Number($("
 if(!Number.isInteger(clientModCount)||!Number.isInteger(serverModCount)||clientModCount<0||clientModCount>50||serverModCount<0||serverModCount>190||clientModCount+serverModCount!==count)
 throw Error("A soma dos mods do cliente e servidor precisa ser igual aos "+count+" JARs únicos encontrados.");
 preview.innerHTML="<h4>"+count+" mods únicos encontrados</h4><ul>"+manifest.map(m=>"<li><span>"+escapeHtml(m.filename)+"</span><small>"+(m.size_bytes/1048576).toFixed(2)+" MB</small></li>").join("")+"</ul>"+(duplicateCount?"<p>"+duplicateCount+" arquivo(s) idêntico(s) removido(s) automaticamente.</p>":"");
-const meta={name:$("packName").value.trim(),summary:$("packSummary").value.trim(),minecraft_version:$("mcVersion").value,loader:$("packLoader").value,version:$("packVersion").value.trim(),server_compatibility:$("serverMode").value,server_address:$("serverAddress").value.trim()||"Não informado",mods_count:count,client_mod_count:clientModCount,server_mod_count:serverModCount,mods:manifest,format_version:2};
+const slug=$("packSlug").value.trim().toLowerCase(),loaderVersion=$("loaderVersion").value.trim();
+if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error("Identificador inválido. Use letras minúsculas, números e hífens.");
+if(!/^[A-Za-z0-9._+-]{1,64}$/.test(loaderVersion))throw Error("Informe uma versão válida do carregador (até 64 caracteres).");
+const meta={slug,name:$("packName").value.trim(),summary:$("packSummary").value.trim(),minecraft_version:$("mcVersion").value,loader:$("packLoader").value,loader_version:loaderVersion,version:$("packVersion").value.trim(),server_compatibility:$("serverMode").value,server_address:$("serverAddress").value.trim()||"Não informado",mods_count:count,client_mod_count:clientModCount,server_mod_count:serverModCount,mods:manifest,format_version:2};
 out.file("modpack-info.json",JSON.stringify(meta,null,2));
 status.textContent="Preparando "+count+" JARs únicos para armazenamento…";
 const zip=await out.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:4}});
 if(zip.size>MAX_UPLOAD)throw Error("O envio temporário compactado ficou com "+(zip.size/1048576).toFixed(1)+" MB. O limite é 45 MB.");
 status.textContent="Enviando arquivo temporário…";
-const prep=await window.ModpackHubAuth.publish({action:"prepare",name:meta.name,minecraft_version:meta.minecraft_version,loader:meta.loader,server_address:meta.server_address,client_mod_count:clientModCount,server_mod_count:serverModCount});
+const prep=await window.ModpackHubAuth.publish({action:"prepare",slug:meta.slug,name:meta.name,minecraft_version:meta.minecraft_version,loader:meta.loader,loader_version:meta.loader_version,server_address:meta.server_address,client_mod_count:clientModCount,server_mod_count:serverModCount});
 const up=await client.storage.from(prep.bucket).uploadToSignedUrl(prep.path,prep.token,zip,{contentType:"application/zip",upsert:false});
 if(up.error)throw Error("Falha no envio temporário: "+up.error.message);
 status.textContent="Separando os JARs e verificando arquivos já existentes no GitHub…";
-const result=await window.ModpackHubAuth.publish({action:"finalize",path:prep.path,name:meta.name,summary:meta.summary,minecraft_version:meta.minecraft_version,loader:meta.loader,version:meta.version,server_compatibility:meta.server_compatibility,server_address:meta.server_address,mod_count:count,client_mod_count:clientModCount,server_mod_count:serverModCount});
+const result=await window.ModpackHubAuth.publish({action:"finalize",path:prep.path,slug:meta.slug,name:meta.name,summary:meta.summary,minecraft_version:meta.minecraft_version,loader:meta.loader,loader_version:meta.loader_version,version:meta.version,server_compatibility:meta.server_compatibility,server_address:meta.server_address,mod_count:count,client_mod_count:clientModCount,server_mod_count:serverModCount});
 status.textContent="Publicado! "+count+" mods vinculados à versão "+meta.version+". Novos JARs: "+(result.new_jar_files??"—")+". Reutilizados: "+(result.reused_jar_files??"—")+".";
 }catch(err){status.textContent="Não foi possível publicar: "+err.message;}finally{button.disabled=false;}
 });
