@@ -34,7 +34,7 @@ async function loadDrafts(){
 function showCookieConsent(){
  if(!window.ModpackHubAuth||window.ModpackHubAuth.hasCookieConsent()||document.getElementById("cookieConsent"))return;
  const box=document.createElement("aside");box.id="cookieConsent";box.className="cookie-consent";box.setAttribute("role","dialog");box.setAttribute("aria-label","Preferências de cookies");
- box.innerHTML='<div class="cookie-copy"><b>Cookies básicos do ModpackHub</b><p>Podemos salvar um cookie essencial para manter sua sessão iniciada por até 7 dias? Não usamos cookies de publicidade ou rastreamento. Se recusar, sua sessão ficará apenas nesta aba e será encerrada ao fechar o navegador.</p></div><div class="cookie-actions"><button type="button" class="btn btn-primary" id="acceptCookies">Aceitar cookies básicos</button><button type="button" class="btn btn-ghost" id="rejectCookies">Agora não</button></div>';
+ box.innerHTML='<div class="cookie-copy"><b>Cookies básicos do ModpackHub</b><p>Podemos salvar um cookie essencial para manter sua sessão iniciada por até 7 dias? Não usamos cookies de publicidade ou rastreamento. Se recusar, sua sessão ficará apenas nesta aba e será encerrada quando você fechar a aba.</p></div><div class="cookie-actions"><button type="button" class="btn btn-primary" id="acceptCookies">Aceitar cookies básicos</button><button type="button" class="btn btn-ghost" id="rejectCookies">Agora não</button></div>';
  document.body.append(box);
  document.getElementById("acceptCookies").addEventListener("click",()=>{window.ModpackHubAuth.setCookieConsent(true);box.remove()});
  document.getElementById("rejectCookies").addEventListener("click",()=>{window.ModpackHubAuth.setCookieConsent(false);box.remove()});
