@@ -36,3 +36,17 @@ body{background:radial-gradient(ellipse at 80% -15%,#202044bb 0,transparent 38%)
 .climber-1{left:3px;top:6px;animation:climb-a 5.8s ease-in-out infinite}.climber-2{right:3px;top:24px;animation:climb-b 6.6s ease-in-out infinite}.climber-3{left:8px;bottom:7px;animation:climb-c 7.2s ease-in-out infinite}.climber-4{right:8px;bottom:5px;animation:climb-d 6.1s ease-in-out infinite}
 @keyframes climb-a{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(9px) rotate(5deg)}}@keyframes climb-b{0%,100%{transform:translateY(7px) rotate(8deg)}50%{transform:translateY(-7px) rotate(-5deg)}}@keyframes climb-c{0%,100%{transform:translateY(0) rotate(5deg)}50%{transform:translateY(-8px) rotate(-7deg)}}@keyframes climb-d{0%,100%{transform:translateY(-5px) rotate(-6deg)}50%{transform:translateY(8px) rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){.climber{animation:none}}@media(max-width:540px){.climber{width:30px;height:41px}.hub-palette{gap:7px}.palette-chip small{font-size:8px}}
+
+/* Personagens pixel-art quadrados e personalização livre de cores */
+:root{--hub-background:#090D16;--hub-surface:#101827}
+body{background:radial-gradient(ellipse at 80% -15%,color-mix(in srgb,var(--hub-violet) 22%,transparent) 0,transparent 38%),linear-gradient(180deg,color-mix(in srgb,var(--hub-background) 92%,transparent),color-mix(in srgb,var(--hub-background) 96%,transparent)),url('../images/modpackhub-nebula.svg') center top/cover fixed,var(--hub-background)}
+.hub-palette{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0 0 20px;padding:14px;border:1px solid color-mix(in srgb,var(--hub-violet) 24%,transparent);border-radius:13px;background:color-mix(in srgb,var(--hub-surface) 94%,transparent)}
+.palette-heading{display:flex;flex-direction:column;gap:3px}.palette-heading b{font-size:10px;letter-spacing:.13em;color:var(--hub-violet)}.palette-heading small{font-size:11px;color:var(--muted)}
+.palette-pickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.palette-control{display:grid;grid-template-columns:1fr 32px;grid-template-rows:auto 30px;align-items:center;gap:5px 8px;padding:8px;border:1px solid #ffffff12;border-radius:9px;background:#080e1b88}
+.palette-control>span{font-size:11px;color:#cbd5e1}.palette-control input[type=color]{grid-column:2;grid-row:1/3;width:32px;height:32px;padding:2px;border:1px solid #ffffff35;border-radius:7px;background:transparent;cursor:pointer}
+.palette-control input[type=text]{grid-column:1;grid-row:2;width:100%;min-width:0;padding:5px 6px;border:1px solid #ffffff20;border-radius:6px;background:#080d17;color:#e5e7eb;font:11px ui-monospace,monospace;text-transform:uppercase}
+.palette-reset{align-self:flex-start;padding:7px 10px;border:1px solid #ffffff24;border-radius:7px;background:transparent;color:#cbd5e1;font-size:11px;cursor:pointer}
+.climber{width:32px;height:40px;image-rendering:pixelated;shape-rendering:crispEdges;filter:drop-shadow(2px 2px 0 #0009)}
+.pack-climbers{overflow:visible}
+@media(max-width:540px){.palette-pickers{grid-template-columns:repeat(2,minmax(0,1fr))}.palette-control{padding:7px}.climber{width:29px;height:37px}}
