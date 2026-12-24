@@ -25,3 +25,14 @@
 .cookie-actions{display:flex;flex-shrink:0;gap:9px;flex-wrap:wrap}
 .draft-ribbon{display:inline-flex;margin-bottom:10px;padding:5px 9px;border:1px solid #e6ad54;border-radius:7px;color:#ffd58d;background:#51381766;font-size:10px;font-weight:800;letter-spacing:.06em}
 @media(max-width:680px){.cookie-consent{left:10px;right:10px;bottom:10px;padding:16px;display:block}.cookie-actions{display:grid;grid-template-columns:1fr;margin-top:14px}.cookie-actions .btn{width:100%}}
+
+:root{--hub-violet:#9A7CFF;--hub-blue:#53B9ED;--hub-cyan:#50D6D0;--hub-green:#52C79A;--hub-amber:#FFB45C;--hub-ruby:#F16B8A;--hub-graphite:#111827}
+body{background:radial-gradient(ellipse at 80% -15%,#202044bb 0,transparent 38%),linear-gradient(180deg,#090d16eF,#090d16f5),url('../images/modpackhub-nebula.svg') center top/cover fixed,var(--bg)}
+.hub-palette{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 20px;padding:12px 14px;border:1px solid #ffffff12;border-radius:13px;background:#101827aa}
+.hub-palette>span:first-child{font-size:9px;font-weight:800;letter-spacing:.14em;color:#a99aff;margin-right:3px}
+.palette-chip{display:inline-flex;align-items:center;gap:5px;color:#b7c2d4;font-size:9px}.palette-chip i{width:13px;height:13px;border-radius:50%;background:var(--swatch);box-shadow:0 0 10px var(--swatch)}.palette-chip small{font:600 9px ui-monospace,monospace}
+.pack-card{position:relative;overflow:visible}.pack-climbers{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:17px;pointer-events:none}
+.climber{position:absolute;width:37px;height:49px;filter:drop-shadow(0 3px 5px #0009);transform-origin:bottom center}
+.climber-1{left:3px;top:6px;animation:climb-a 5.8s ease-in-out infinite}.climber-2{right:3px;top:24px;animation:climb-b 6.6s ease-in-out infinite}.climber-3{left:8px;bottom:7px;animation:climb-c 7.2s ease-in-out infinite}.climber-4{right:8px;bottom:5px;animation:climb-d 6.1s ease-in-out infinite}
+@keyframes climb-a{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(9px) rotate(5deg)}}@keyframes climb-b{0%,100%{transform:translateY(7px) rotate(8deg)}50%{transform:translateY(-7px) rotate(-5deg)}}@keyframes climb-c{0%,100%{transform:translateY(0) rotate(5deg)}50%{transform:translateY(-8px) rotate(-7deg)}}@keyframes climb-d{0%,100%{transform:translateY(-5px) rotate(-6deg)}50%{transform:translateY(8px) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.climber{animation:none}}@media(max-width:540px){.climber{width:30px;height:41px}.hub-palette{gap:7px}.palette-chip small{font-size:8px}}
