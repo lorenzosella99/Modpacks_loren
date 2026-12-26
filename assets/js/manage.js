@@ -3,7 +3,7 @@
 const API="https://tjlubucvgaeerubvldtn.supabase.co/functions/v1/modpackhub-manage",KEY="sb_publishable_dlyFM3vzsDAMzeR07ojPKg_LZxVqIAN";
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let busy=false;
-async function call(action,payload={}){const t=sessionStorage.getItem("modpackhub_session");if(!t)throw Error("Faça login para acessar o painel.");const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+t},body:JSON.stringify({action,payload}),cache:"no-store"});let d={};try{d=await r.json()}catch(_){}if(!r.ok||!d.ok)throw Error(d.error||"Operação não permitida.");return d;}
+async function call(action,payload={}){const t=sessionStorage.getItem("modpackhub_session");if(!t)throw Error("Faça login para acessar o painel.");const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+t},body:JSON.stringify({action,payload}),cache:"no-store"});let d={};try{d=await r.json()}catch(_){}if(!r.ok||!d.ok){if(r.status===401||d.error==="session_expired")await window.ModpackHubAuth?.logout();throw Error(d.error||"Operação não permitida.");}return d;}
 function date(v){return v?new Date(v).toLocaleString("pt-BR"):"—";}
 function panel(t,b,id){return '<section'+(id?' id="'+id+'"':'')+' class="panel admin-panel"><div class="admin-panel-head"><h3>'+t+'</h3></div>'+b+'</section>';}
 function stat(t,v){return '<div class="dash-stat"><span>'+esc(t)+'</span><b>'+esc(v)+'</b></div>';}
