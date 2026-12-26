@@ -62,3 +62,6 @@ body{background:radial-gradient(ellipse at 80% -15%,color-mix(in srgb,var(--hub-
 .chip{background:color-mix(in srgb,var(--hub-blue) 15%,var(--hub-surface));border:1px solid color-mix(in srgb,var(--hub-blue) 20%,transparent)}
 .palette-heading b{color:var(--hub-violet)}
 .palette-reset:hover{border-color:var(--hub-violet);color:var(--hub-violet)}
+
+/* Picareta pixel-art da página inicial */
+.cube svg{display:block;width:96px;height:96px;max-width:78%;max-height:78%;overflow:visible;}
