@@ -50,7 +50,7 @@ async function refreshAuthNavigation(){
  let profile=null;try{profile=await window.ModpackHubAuth.me()}catch(_){}
  authenticatedProfile=profile;
  const loginLink=actions.querySelector(".login-link"),accessLink=actions.querySelector(".btn");
- if(loginLink){loginLink.hidden=!!profile;loginLink.style.display=profile?"none":"";}if(accessLink){accessLink.hidden=!!profile;accessLink.style.display=profile?"none":"";}
+ if(loginLink){loginLink.hidden=!!profile;loginLink.style.display=profile?"none":"";}if(accessLink){accessLink.hidden=!!profile;accessLink.style.display=profile?"none":"";}const homeLogin=document.querySelector(".hero-actions a[href=\"#/login\"]");if(homeLogin){homeLogin.hidden=!!profile;homeLogin.style.display=profile?"none":"";}
  let account=actions.querySelector(".account-link"),logout=actions.querySelector(".logout-link");
  if(profile){
   if(!account){account=document.createElement("a");account.className="btn btn-primary btn-small account-link";account.href="#/dashboard";account.textContent="Minha conta";actions.insertBefore(account,actions.querySelector(".mobile-menu"));}
